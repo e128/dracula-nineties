@@ -367,6 +367,7 @@ def render-itermcolors [palette: record, version: string, scheme: string = "dark
 #     Dracula-Nineties/lib/
 #     Dracula-Nineties/lib/dracula-nineties-rider-<version>.jar
 #         META-INF/
+#         META-INF/LICENSE
 #         META-INF/MANIFEST.MF
 #         META-INF/plugin.xml
 #         dracula-nineties.theme.json
@@ -414,6 +415,7 @@ def package [out: path, version: string] {
   let jstage = ($stage | path join "jar")
   rm --recursive --force $stage
   mkdir ($jstage | path join "META-INF")
+  cp ($ROOT | path join "LICENSE") ($jstage | path join "META-INF" "LICENSE")
   cp ($dir | path join "META-INF" "plugin.xml") ($jstage | path join "META-INF" "plugin.xml")
   cp ($dir | path join "dracula-nineties.theme.json") ($jstage | path join "dracula-nineties.theme.json")
   cp ($dir | path join "dracula-nineties.icls") ($jstage | path join "dracula-nineties.xml")
@@ -427,7 +429,7 @@ def package [out: path, version: string] {
 
   # Files before directories: writing a file bumps its parent's mtime.
   for f in [
-    "META-INF/MANIFEST.MF" "META-INF/plugin.xml" "dracula-nineties.theme.json" "dracula-nineties.xml"
+    "META-INF/LICENSE" "META-INF/MANIFEST.MF" "META-INF/plugin.xml" "dracula-nineties.theme.json" "dracula-nineties.xml"
     "dracula-nineties-light.theme.json" "dracula-nineties-light.xml" "META-INF"
   ] {
     ^touch -t 198001010000 ($jstage | path join $f)
@@ -436,7 +438,7 @@ def package [out: path, version: string] {
   let jar = ($stage | path join "lib" $jar_name)
   mkdir ($stage | path join "lib")
   cd $jstage
-  let jz = (^zip -q -X $jar "META-INF/" META-INF/MANIFEST.MF META-INF/plugin.xml
+  let jz = (^zip -q -X $jar "META-INF/" META-INF/LICENSE META-INF/MANIFEST.MF META-INF/plugin.xml
     dracula-nineties.theme.json dracula-nineties.xml dracula-nineties-light.theme.json dracula-nineties-light.xml | complete)
   cd $ROOT
   if $jz.exit_code != 0 {
@@ -492,6 +494,7 @@ def package [out: path, version: string] {
 #     [Content_Types].xml
 #     extension.vsixmanifest
 #     extension/
+#       LICENSE.txt
 #       package.json
 #       readme.md
 #       themes/
@@ -527,6 +530,7 @@ def package-vscode [out: path, version: string] {
 
   rm --recursive --force $stage
   mkdir ($extension | path join "themes")
+  cp ($ROOT | path join "LICENSE") ($extension | path join "LICENSE.txt")
   cp ($dir | path join "package.json") ($extension | path join "package.json")
   cp ($dir | path join "README.md") ($extension | path join "readme.md")
   cp ($dir | path join "themes" "dracula-nineties-color-theme.json") ($extension | path join "themes" "dracula-nineties-color-theme.json")
@@ -536,7 +540,7 @@ def package-vscode [out: path, version: string] {
 
   for f in [
     "extension/themes/dracula-nineties-color-theme.json" "extension/themes/dracula-nineties-light-color-theme.json" "extension/themes"
-    "extension/package.json" "extension/readme.md" "extension"
+    "extension/LICENSE.txt" "extension/package.json" "extension/readme.md" "extension"
     "extension.vsixmanifest" "[Content_Types].xml"
   ] {
     ^touch -t 198001010000 ($stage | path join $f)
@@ -545,7 +549,7 @@ def package-vscode [out: path, version: string] {
   rm --force $out
   cd $stage
   let z = (^zip -q -X $out "[Content_Types].xml" "extension.vsixmanifest"
-    "extension/" "extension/package.json" "extension/readme.md"
+    "extension/" "extension/LICENSE.txt" "extension/package.json" "extension/readme.md"
     "extension/themes/" "extension/themes/dracula-nineties-color-theme.json" "extension/themes/dracula-nineties-light-color-theme.json" | complete)
   cd $ROOT
   rm --recursive --force $stage
@@ -558,6 +562,7 @@ def content-types []: nothing -> string {
   let types = ('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
     + '<Default Extension=".json" ContentType="application/json"/>'
     + '<Default Extension=".md" ContentType="text/markdown"/>'
+    + '<Default Extension=".txt" ContentType="text/plain"/>'
     + '<Default Extension=".vsixmanifest" ContentType="text/xml"/></Types>')
   ['<?xml version="1.0" encoding="utf-8"?>' $types ''] | str join "\n"
 }
